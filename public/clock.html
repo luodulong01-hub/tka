@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World Digital Clock</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-size: 48px;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .header p {
+      font-size: 18px;
+      opacity: 0.9;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn.active {
+      background: rgba(255, 255, 255, 0.4);
+      border-color: white;
+    }
+
+    .clocks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .clock-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      color: white;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s;
+    }
+
+    .clock-card:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: translateY(-5px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .clock-card.active {
+      background: rgba(76, 175, 80, 0.2);
+      border-color: #4caf50;
+    }
+
+    .timezone-name {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .time-display {
+      font-size: 48px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      font-family: 'Courier New', monospace;
+      letter-spacing: 2px;
+    }
+
+    .date-display {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 10px;
+    }
+
+    .timezone-offset {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    .analog-clock {
+      width: 200px;
+      height: 200px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      margin: 20px auto;
+      position: relative;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.2));
+    }
+
+    .clock-center {
+      width: 12px;
+      height: 12px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+    }
+
+    .hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      background: white;
+    }
+
+    .hour-hand {
+      width: 6px;
+      height: 50px;
+      margin-left: -3px;
+    }
+
+    .minute-hand {
+      width: 4px;
+      height: 70px;
+      margin-left: -2px;
+    }
+
+    .second-hand {
+      width: 2px;
+      height: 75px;
+      margin-left: -1px;
+      background: #ff6b6b;
+    }
+
+    .remove-btn {
+      margin-top: 15px;
+      padding: 8px 16px;
+      background: rgba(255, 107, 107, 0.3);
+      border: 1px solid rgba(255, 107, 107, 0.5);
+      color: #ff6b6b;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.3s;
+    }
+
+    .remove-btn:hover {
+      background: rgba(255, 107, 107, 0.5);
+    }
+
+    .add-timezone {
+      background: rgba(76, 175, 80, 0.2);
+      border: 2px dashed rgba(76, 175, 80, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .add-timezone:hover {
+      background: rgba(76, 175, 80, 0.3);
+      border-color: rgba(76, 175, 80, 0.8);
+    }
+
+    .add-timezone-text {
+      font-size: 48px;
+      color: rgba(76, 175, 80, 0.7);
+    }
+
+    .timezone-selector {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      color: white;
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    .timezone-selector option {
+      background: #1e3c72;
+      color: white;
+    }
+
+    .format-toggle {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .format-btn {
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+
+    .format-btn.active {
+      background: rgba(255, 255, 255, 0.4);
+      border-color: white;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 32px;
+      }
+
+      .time-display {
+        font-size: 36px;
+      }
+
+      .clocks-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #1e3c72;
+      padding: 30px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-content h2 {
+      color: white;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    .modal-content select {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      color: white;
+      font-size: 16px;
+    }
+
+    .modal-content select option {
+      background: #1e3c72;
+      color: white;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-buttons button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .modal-buttons .add-btn {
+      background: #4caf50;
+      color: white;
+    }
+
+    .modal-buttons .add-btn:hover {
+      background: #45a049;
+    }
+
+    .modal-buttons .cancel-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    .modal-buttons .cancel-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🌍 World Digital Clock</h1>
+      <p>Track time across multiple time zones</p>
+    </div>
+
+    <div class="format-toggle">
+      <button class="format-btn active" onclick="setTimeFormat('24')">24-Hour</button>
+      <button class="format-btn" onclick="setTimeFormat('12')">12-Hour</button>
+    </div>
+
+    <div class="controls">
+      <button class="btn" onclick="openAddTimezoneModal()">➕ Add Timezone</button>
+      <button class="btn" onclick="resetToDefault()">🔄 Reset</button>
+      <button class="btn" onclick="toggleAnalogClock()">🕐 Toggle Analog</button>
+    </div>
+
+    <div class="clocks-grid" id="clocksGrid">
+      <!-- Clocks will be added here dynamically -->
+    </div>
+  </div>
+
+  <!-- Add Timezone Modal -->
+  <div class="modal" id="timezoneModal">
+    <div class="modal-content">
+      <h2>Add Timezone</h2>
+      <select id="timezoneSelect">
+        <option value="">Select a timezone...</option>
+      </select>
+      <div class="modal-buttons">
+        <button class="add-btn" onclick="addTimezoneFromModal()">Add</button>
+        <button class="cancel-btn" onclick="closeAddTimezoneModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TIMEZONES = [
+      { name: 'New York', tz: 'America/New_York' },
+      { name: 'Los Angeles', tz: 'America/Los_Angeles' },
+      { name: 'Chicago', tz: 'America/Chicago' },
+      { name: 'Denver', tz: 'America/Denver' },
+      { name: 'London', tz: 'Europe/London' },
+      { name: 'Paris', tz: 'Europe/Paris' },
+      { name: 'Tokyo', tz: 'Asia/Tokyo' },
+      { name: 'Hong Kong', tz: 'Asia/Hong_Kong' },
+      { name: 'Singapore', tz: 'Asia/Singapore' },
+      { name: 'Dubai', tz: 'Asia/Dubai' },
+      { name: 'India (New Delhi)', tz: 'Asia/Kolkata' },
+      { name: 'Bangkok', tz: 'Asia/Bangkok' },
+      { name: 'Sydney', tz: 'Australia/Sydney' },
+      { name: 'Auckland', tz: 'Pacific/Auckland' },
+      { name: 'Mexico City', tz: 'America/Mexico_City' },
+      { name: 'São Paulo', tz: 'America/Sao_Paulo' },
+      { name: 'Moscow', tz: 'Europe/Moscow' },
+      { name: 'Istanbul', tz: 'Europe/Istanbul' },
+      { name: 'Cairo', tz: 'Africa/Cairo' },
+      { name: 'Johannesburg', tz: 'Africa/Johannesburg' },
+      { name: 'Perth', tz: 'Australia/Perth' },
+      { name: 'Auckland', tz: 'Pacific/Auckland' },
+      { name: 'Fiji', tz: 'Pacific/Fiji' },
+      { name: 'UTC', tz: 'UTC' }
+    ];
+
+    let selectedTimezones = [];
+    let timeFormat = '24';
+    let showAnalogClock = false;
+
+    function initializeApp() {
+      // Load saved timezones or use defaults
+      const saved = localStorage.getItem('selectedTimezones');
+      if (saved) {
+        selectedTimezones = JSON.parse(saved);
+      } else {
+        selectedTimezones = [
+          'America/New_York',
+          'Europe/London',
+          'Asia/Tokyo',
+          'Australia/Sydney'
+        ];
+      }
+
+      // Load time format
+      const savedFormat = localStorage.getItem('timeFormat');
+      if (savedFormat) {
+        timeFormat = savedFormat;
+        document.querySelectorAll('.format-btn').forEach(btn => {
+          btn.classList.remove('active');
+        });
+        document.querySelector(`[onclick="setTimeFormat('${savedFormat}')"]`).classList.add('active');
+      }
+
+      populateTimezoneSelector();
+      updateClocks();
+      setInterval(updateClocks, 1000);
+    }
+
+    function populateTimezoneSelector() {
+      const select = document.getElementById('timezoneSelect');
+      select.innerHTML = '<option value="">Select a timezone...</option>';
+      TIMEZONES.forEach(tz => {
+        const option = document.createElement('option');
+        option.value = tz.tz;
+        option.textContent = `${tz.name} (${tz.tz})`;
+        select.appendChild(option);
+      });
+    }
+
+    function updateClocks() {
+      const grid = document.getElementById('clocksGrid');
+      grid.innerHTML = '';
+
+      selectedTimezones.forEach(tz => {
+        const card = createClockCard(tz);
+        grid.appendChild(card);
+      });
+
+      // Add "Add" card
+      const addCard = document.createElement('div');
+      addCard.className = 'clock-card add-timezone';
+      addCard.innerHTML = '<div class="add-timezone-text">+</div>';
+      addCard.onclick = openAddTimezoneModal;
+      grid.appendChild(addCard);
+    }
+
+    function createClockCard(tz) {
+      const card = document.createElement('div');
+      card.className = 'clock-card';
+
+      const now = new Date();
+      const options = { timeZone: tz };
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        ...options,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: timeFormat === '12'
+      });
+
+      const dateFormatter = new Intl.DateTimeFormat('en-US', {
+        ...options,
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+
+      const timeString = formatter.format(now);
+      const dateString = dateFormatter.format(now);
+
+      // Get timezone offset
+      const tzName = tz.split('/').pop().replace(/_/g, ' ');
+      const offset = getTimezoneOffset(tz);
+
+      let html = `
+        <div class="timezone-name">${tzName}</div>
+      `;
+
+      if (showAnalogClock) {
+        html += createAnalogClock(now, tz);
+      }
+
+      html += `
+        <div class="time-display">${timeString}</div>
+        <div class="date-display">${dateString}</div>
+        <div class="timezone-offset">UTC ${offset}</div>
+        <button class="remove-btn" onclick="removeTimezone('${tz}')">Remove</button>
+      `;
+
+      card.innerHTML = html;
+      return card;
+    }
+
+    function createAnalogClock(date, tz) {
+      const options = { timeZone: tz };
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        ...options,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+
+      const parts = formatter.formatToParts(date);
+      let hours = parseInt(parts.find(p => p.type === 'hour').value);
+      const minutes = parseInt(parts.find(p => p.type === 'minute').value);
+      const seconds = parseInt(parts.find(p => p.type === 'second').value);
+
+      const hourDeg = (hours % 12) * 30 + minutes * 0.5;
+      const minuteDeg = minutes * 6 + seconds * 0.1;
+      const secondDeg = seconds * 6;
+
+      return `
+        <div class="analog-clock">
+          <div class="hand hour-hand" style="transform: rotate(${hourDeg}deg)"></div>
+          <div class="hand minute-hand" style="transform: rotate(${minuteDeg}deg)"></div>
+          <div class="hand second-hand" style="transform: rotate(${secondDeg}deg)"></div>
+          <div class="clock-center"></div>
+        </div>
+      `;
+    }
+
+    function getTimezoneOffset(tz) {
+      const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        timeZoneName: 'shortOffset'
+      });
+
+      const parts = formatter.formatToParts(new Date());
+      const offset = parts.find(p => p.type === 'timeZoneName')?.value || 'UTC';
+      return offset;
+    }
+
+    function openAddTimezoneModal() {
+      document.getElementById('timezoneModal').classList.add('active');
+    }
+
+    function closeAddTimezoneModal() {
+      document.getElementById('timezoneModal').classList.remove('active');
+      document.getElementById('timezoneSelect').value = '';
+    }
+
+    function addTimezoneFromModal() {
+      const select = document.getElementById('timezoneSelect');
+      const tz = select.value;
+
+      if (!tz) {
+        alert('Please select a timezone');
+        return;
+      }
+
+      if (!selectedTimezones.includes(tz)) {
+        selectedTimezones.push(tz);
+        localStorage.setItem('selectedTimezones', JSON.stringify(selectedTimezones));
+        updateClocks();
+      }
+
+      closeAddTimezoneModal();
+    }
+
+    function removeTimezone(tz) {
+      selectedTimezones = selectedTimezones.filter(t => t !== tz);
+      localStorage.setItem('selectedTimezones', JSON.stringify(selectedTimezones));
+      updateClocks();
+    }
+
+    function setTimeFormat(format) {
+      timeFormat = format;
+      localStorage.setItem('timeFormat', format);
+
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.querySelector(`[onclick="setTimeFormat('${format}')"]`).classList.add('active');
+
+      updateClocks();
+    }
+
+    function toggleAnalogClock() {
+      showAnalogClock = !showAnalogClock;
+      updateClocks();
+    }
+
+    function resetToDefault() {
+      selectedTimezones = [
+        'America/New_York',
+        'Europe/London',
+        'Asia/Tokyo',
+        'Australia/Sydney'
+      ];
+      timeFormat = '24';
+      showAnalogClock = false;
+      localStorage.clear();
+
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.querySelector("[onclick=\"setTimeFormat('24')\"]").classList.add('active');
+
+      updateClocks();
+    }
+
+    // Close modal when clicking outside
+    document.addEventListener('click', (e) => {
+      const modal = document.getElementById('timezoneModal');
+      if (e.target === modal) {
+        closeAddTimezoneModal();
+      }
+    });
+
+    // Initialize app on load
+    window.addEventListener('load', initializeApp);
+  </script>
+</body>
+</html>
